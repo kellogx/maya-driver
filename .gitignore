@@ -1,0 +1,9 @@
+/target
+*.exe
+*.dll
+*.old
+debug.log
+*.lnk
+src/web/maya_x_*.png
+src/web/icon-*-maskable.png
+src/web/icon-512.png

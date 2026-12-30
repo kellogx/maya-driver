@@ -1,0 +1,31 @@
+[package]
+name = "maya_driver"
+version = "1.4.0"
+edition = "2024"
+authors = ["Baris Birbas"]
+description = "Unofficial, lightweight native Windows 11 control utility for Maya X 8K hardware"
+license = "MIT"
+
+[dependencies]
+hidapi = "2.6"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tiny_http = "0.12"
+wry = "0.57"
+tao = "0.37"
+tray-icon = "0.26"
+muda = "0.21"
+image = { version = "0.25", default-features = false, features = ["png"] }
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+sha2 = "0.10"
+windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_Security", "Win32_System_Registry"] }
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Maya Driver</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-app: #09090e;
+      --bg-panel: #111119;
+      --bg-card: #151621;
+      --bg-control: #1b1c2a;
+      --bg-control-hover: #232538;
+      --border: #25273a;
+      --border-subtle: #1c1e2d;
+      --text-primary: #f4f5f8;
+      --text-secondary: #8c92a8;
+      --text-muted: #585e74;
+      --accent: #a855f7;
+      --accent-strong: #9333ea;
+      --accent-glow: rgba(168, 85, 247, 0.28);
+      --accent-soft: rgba(168, 85, 247, 0.14);
+      --accent-text: #ffffff;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --red: #ef4444;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --mouse-glow: rgba(168, 85, 247, 0.24);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #eef0f6;
+      --bg-panel: #ffffff;
+      --bg-card: #ffffff;
+      --bg-control: #f3f4f9;
+      --bg-control-hover: #e7e9f3;
+      --border: #dcdfe9;
+      --border-subtle: #e8ebf3;
+      --text-primary: #11131a;
+      --text-secondary: #555b6e;
+      --text-muted: #878e9f;
+      --accent: #7c3aed;
+      --accent-strong: #6d28d9;
+      --accent-glow: rgba(124, 58, 237, 0.20);
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-text: #ffffff;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --red: #dc2626;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --mouse-glow: rgba(124, 58, 237, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* TOP HEADER BAR */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      background: linear-gradient(135deg, #a855f7 0%, #3b0764 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-8k {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+      letter-spacing: 0.6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+      transition: all 0.2s ease;
+    }
+
+    .conn-pill.charging {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .conn-pill.standby {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .conn-pill.charging .conn-dot {
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+
+    .startup-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 11px;
+      border-radius: 8px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .startup-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .startup-pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .mini-switch {
+      position: relative;
+      width: 28px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .mini-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    }
+
+    .startup-pill input:checked + .mini-switch {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .startup-pill input:checked + .mini-switch::after {
+      transform: translateX(12px);
+      background: #ffffff;
+    }
+
+    .startup-pill input:focus-visible + .mini-switch {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .theme-btn {
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      height: 30px;
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--accent);
+    }
+
+    /* MAIN SPLIT WORKSPACE (ZERO SCROLL) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* LEFT SHOWCASE DOCK */
+    .dock {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      box-shadow: var(--shadow-card);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .dock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .dock-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+
+    .colorway-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .swatch-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #14121a 100%);
+    }
+
+    .swatch-black {
+      background: #22242a;
+    }
+
+    .swatch-white {
+      background: #f4f5f8;
+    }
+
+    .mouse-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .mouse-render {
+      max-width: 100%;
+      max-height: 330px;
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 28px var(--mouse-glow));
+      transition: filter 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mouse-render:hover {
+      transform: translateY(-2px);
+    }
+
+    .mouse-svg {
+      width: 100%;
+      max-width: 248px;
+      max-height: 332px;
+      height: auto;
+      filter: drop-shadow(0 14px 28px var(--mouse-glow));
+      transition: filter 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mouse-svg:hover {
+      transform: translateY(-2px);
+    }
+
+    .skin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .skin-seg {
+      display: flex;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .skin-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .skin-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    .skin-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-glow);
+    }
+
+    .skin-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .skin-folder-btn {
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      width: 26px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .skin-folder-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .update-panel {
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .update-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .update-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .update-status.ok {
+      color: var(--green);
+    }
+
+    .update-status.available {
+      color: var(--accent);
+    }
+
+    .update-status.err {
+      color: var(--red);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .action-btn {
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-control-hover);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .disclaimer-text {
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* LIVE LINK & BATTERY PROGRESS CARD */
+    .power-bar-card {
+      width: 100%;
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: all 0.2s ease;
+    }
+
+    .power-bar-card.charging {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--green-soft);
+    }
+
+    .power-bar-card.offline {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .power-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .link-badge-text {
+      color: var(--text-primary);
+    }
+
+    .power-state-text {
+      color: var(--accent);
+    }
+
+    .power-bar-card.charging .power-state-text {
+      color: var(--green);
+    }
+
+    .power-bar-card.offline .power-state-text {
+      color: var(--red);
+    }
+
+    .bat-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.2);
+      overflow: hidden;
+    }
+
+    .bat-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+
+    .power-bar-card.charging .bat-fill {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tele-box {
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .tele-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .tele-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tele-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .dock-footer {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* RIGHT BENTO GRID (ALL CONTROLS, ZERO SCROLL) */
+    .bento {
+      display: grid;
+      grid-template-rows: auto auto 1fr 1fr;
+      gap: 12px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .bento-row-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      min-height: 0;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-secondary);
+    }
+
+    .val-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-glow);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 1. DPI STAGES */
+    .dpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .dpi-card {
+      background: var(--bg-control);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dpi-card:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--text-muted);
+    }
+
+    .dpi-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .dpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dpi-num {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .dpi-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+    }
+
+    .dpi-card.active .dpi-lbl {
+      color: var(--accent);
+    }
+
+    /* 2. POLLING RATE */
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-control);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 11px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--text-muted);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* 3. LOD & SLEEP SEGMENT BUTTONS */
+    .seg-row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 8px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .seg-btn {
+      height: 100%;
+      max-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-control);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--text-muted);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* 4. DEBOUNCE SLIDER & QUICK PRESETS */
+    .debounce-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .preset-mini-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 5px 0;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    .mini-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* 5. SENSOR TOGGLE CARDS */
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .toggle-tile {
+      height: 100%;
+      max-height: 54px;
+      background: var(--bg-control);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-tile:hover {
+      background: var(--bg-control-hover);
+    }
+
+    .toggle-tile.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .toggle-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dot-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .toggle-tile.active .dot-indicator {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1.5px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: var(--shadow-card), 0 0 12px var(--accent-glow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ABOUT & FIRMWARE MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.18s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .close-btn {
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .close-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .about-item {
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .about-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .about-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .about-val.accent {
+      color: var(--accent);
+    }
+
+    .modal-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">MAYA</div>
+      <div class="brand-name">
+        DRIVER <span class="badge-8k">8K</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="conn-pill" id="connPill">
+        <div class="conn-dot"></div>
+        <span id="connText">Connecting...</span>
+      </div>
+
+      <label class="startup-pill" title="Launch automatically in the Windows 11 System Tray at login">
+        <input type="checkbox" id="autostartToggle" onchange="setAutostart(this.checked)">
+        <span class="mini-switch" aria-hidden="true"></span>
+        <span>Start with Windows</span>
+      </label>
+
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light</span>
+      </button>
+
+      <button class="theme-btn" onclick="toggleAbout(true)" title="About & Firmware Info">
+        <span>ⓘ</span>
+        <span>About</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ZERO-SCROLL MAIN WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT SHOWCASE DOCK (CLEAN: COLORWAY + HERO GRAPHIC + BATTERY BAR) -->
+    <aside class="dock">
+      <div class="dock-top">
+        <span class="dock-label" id="shellTitle">Purple Shadow</span>
+        <div class="colorway-picker">
+          <div class="swatch swatch-purple active" data-finish="purple" title="Purple Shadow (Purple-to-Black)" onclick="setFinish('purple')"></div>
+          <div class="swatch swatch-black" data-finish="black" title="Obsidian Black" onclick="setFinish('black')"></div>
+          <div class="swatch swatch-white" data-finish="white" title="Cloud White" onclick="setFinish('white')"></div>
+        </div>
+      </div>
+
+      <div class="mouse-stage">
+        <!-- Built-in sculpted unbranded pro-esports mouse + 8K receiver SVG -->
+        <svg id="mouseSvg" class="mouse-svg" viewBox="0 0 260 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Unbranded wireless esports mouse illustration">
+          <defs>
+            <!-- Main matte chassis studio gradient -->
+            <linearGradient id="shellGrad" x1="18%" y1="0%" x2="82%" y2="100%">
+              <stop id="shellStopTop" offset="0%" stop-color="#c084fc"/>
+              <stop id="shellStopUpper" offset="30%" stop-color="#7e22ce"/>
+              <stop id="shellStopMid" offset="62%" stop-color="#24113d"/>
+              <stop id="shellStopBot" offset="100%" stop-color="#0d0b14"/>
+            </linearGradient>
+
+            <!-- Soft overhead palm-hump softbox reflection -->
+            <radialGradient id="humpLight" cx="50%" cy="62%" r="48%">
+              <stop id="humpGlowCore" offset="0%" stop-color="#e9d5ff" stop-opacity="0.22"/>
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Subtle concave trigger finger grooves -->
+            <linearGradient id="paddleLeftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.18"/>
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+            </linearGradient>
+            <linearGradient id="paddleRightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.12"/>
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.11"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+            </linearGradient>
+
+            <!-- Crisp edge rim highlights -->
+            <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop id="rimStopTop" offset="0%" stop-color="#d8b4fe" stop-opacity="0.85"/>
+              <stop id="rimStopMid" offset="50%" stop-color="#7c3aed" stop-opacity="0.35"/>
+              <stop id="rimStopBot" offset="100%" stop-color="#a855f7" stop-opacity="0.5"/>
+            </linearGradient>
+
+            <!-- Sculpted anodized wheel housing & tread -->
+            <linearGradient id="wheelMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop id="wheelFlangeA" offset="0%" stop-color="#181924"/>
+              <stop id="wheelFlangeB" offset="32%" stop-color="#6e7592"/>
+              <stop id="wheelFlangeC" offset="55%" stop-color="#35394b"/>
+              <stop id="wheelFlangeD" offset="100%" stop-color="#14151e"/>
+            </linearGradient>
+            <linearGradient id="wheelRubber" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#161822"/>
+              <stop offset="35%" stop-color="#3c4257"/>
+              <stop offset="70%" stop-color="#202330"/>
+              <stop offset="100%" stop-color="#0f1017"/>
+            </linearGradient>
+
+            <!-- Receiver matte metallic block -->
+            <linearGradient id="dongleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop id="dongleStopTop" offset="0%" stop-color="#2d2640"/>
+              <stop id="dongleStopBot" offset="100%" stop-color="#0e0d14"/>
+            </linearGradient>
+            <linearGradient id="dongleBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="40%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+            </linearGradient>
+
+            <!-- Soft studio contact shadows -->
+            <radialGradient id="mouseShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.62"/>
+              <stop offset="65%" stop-color="#000000" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ledBloom" cx="50%" cy="50%" r="50%">
+              <stop id="ledBloomColor" offset="0%" stop-color="#c084fc" stop-opacity="0.85"/>
+              <stop offset="45%" stop-color="#a855f7" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Body clip for clean shading layers -->
+            <clipPath id="bodyClip">
+              <path d="M104,24 C122,24 139,28 148,37 C157,46 162,64 163,86 C164,108 159,130 156,152 C154,167 161,192 163,215 C165,240 157,264 140,276 C129,283 117,286 104,286 C91,286 79,283 68,276 C51,264 43,240 45,215 C47,192 54,167 52,152 C49,130 44,108 45,86 C46,64 51,46 60,37 C69,28 86,24 104,24 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Grounded contact shadows -->
+          <ellipse cx="104" cy="285" rx="64" ry="13" fill="url(#mouseShadow)"/>
+          <ellipse cx="212" cy="227" rx="30" ry="8" fill="url(#mouseShadow)"/>
+
+          <!-- Subtle baseplate lip peek (adds 3D thickness) -->
+          <path d="M46,220 C44,248 55,274 75,284 C85,289 95,290 104,290 C113,290 123,289 133,284 C153,274 164,248 162,220 Z"
+            fill="#07070c" opacity="0.65"/>
+
+          <!-- Sculpted beveled left thumb buttons (M4 / M5) tucked flush into the hourglass flank -->
+          <g id="sideBtns">
+            <path class="side-btn-shape" d="M58,114 L44,116 C42.5,118 44.5,142 47,146 L58,147 Z"
+              fill="#1b1c29" stroke="#4c516b" stroke-width="0.9"/>
+            <path d="M44.3,118 C43.5,126 45,137 46.8,144" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.9" stroke-linecap="round"/>
+            <path class="side-btn-shape" d="M58,153 L48,154.5 C48.5,163 46.5,176 44.5,183 L58,185 Z"
+              fill="#1b1c29" stroke="#4c516b" stroke-width="0.9"/>
+            <path d="M48,156.5 C48.2,164 46.6,174 45,181" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Main sculpted hourglass esports shell -->
+          <path id="mouseBody"
+            d="M104,24 C122,24 139,28 148,37 C157,46 162,64 163,86 C164,108 159,130 156,152 C154,167 161,192 163,215 C165,240 157,264 140,276 C129,283 117,286 104,286 C91,286 79,283 68,276 C51,264 43,240 45,215 C47,192 54,167 52,152 C49,130 44,108 45,86 C46,64 51,46 60,37 C69,28 86,24 104,24 Z"
+            fill="url(#shellGrad)" stroke="url(#rimGrad)" stroke-width="1.45"/>
+
+          <!-- Clipped studio lighting & contour layers -->
+          <g clip-path="url(#bodyClip)">
+            <!-- Front nose bevel shadow -->
+            <path d="M42,24 L166,24 L166,38 Q104,31 42,38 Z" fill="#ffffff" opacity="0.10"/>
+
+            <!-- Left & Right concave finger-groove shading -->
+            <path d="M46,32 L101,32 L101,116 Q72,118 44,122 Z" fill="url(#paddleLeftGrad)"/>
+            <path d="M107,32 L162,32 L164,122 Q136,118 107,116 Z" fill="url(#paddleRightGrad)"/>
+
+            <!-- Overhead palm-hump softbox light -->
+            <ellipse cx="104" cy="198" rx="60" ry="74" fill="url(#humpLight)"/>
+
+            <!-- Subtle sculpted flank shadow bands -->
+            <path d="M43,125 C50,152 50,180 42,226 L42,288 L64,288 C56,258 55,218 62,158 Z"
+              fill="#000000" opacity="0.18"/>
+            <path d="M165,125 C158,152 158,180 166,226 L166,288 L144,288 C152,258 153,218 146,158 Z"
+              fill="#000000" opacity="0.22"/>
+
+            <!-- Delicate left/right vertical specular edge ribbons -->
+            <path d="M58,42 C52,66 52,92 55,115" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M150,42 C156,66 156,92 153,115" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M56,204 C54,234 61,258 76,271" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M152,204 C154,234 147,258 132,271" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.1" stroke-linecap="round"/>
+
+            <!-- Split L/R trigger seam (sharp center front notch + recessed chamfer) -->
+            <rect x="101.6" y="23" width="4.8" height="22" rx="1" fill="#07070b" opacity="0.88"/>
+            <line id="seamVert" x1="104" y1="45" x2="104" y2="117" stroke="#08080e" stroke-opacity="0.72" stroke-width="2.1"/>
+            <path id="seamHoriz" d="M44,123 Q74,117 104,116.5 Q134,117 164,123"
+              fill="none" stroke="#08080e" stroke-opacity="0.68" stroke-width="2.0"/>
+            <!-- Crisp micro highlight right under horizontal seam -->
+            <path id="seamLip" d="M46,125 Q75,119 104,118.5 Q133,119 162,125"
+              fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.9"/>
+
+            <!-- Minimalist geometric palm contour accent (zero brand text/logo) -->
+            <path id="palmAccent" d="M74,218 Q104,232 134,218"
+              fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2" stroke-linecap="round"/>
+            <path id="palmAccent2" d="M84,230 Q104,239 124,230"
+              fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Outer crisp rim definition -->
+          <path d="M104,24 C122,24 139,28 148,37 C157,46 162,64 163,86 C164,108 159,130 156,152 C154,167 161,192 163,215 C165,240 157,264 140,276 C129,283 117,286 104,286 C91,286 79,283 68,276 C51,264 43,240 45,215 C47,192 54,167 52,152 C49,130 44,108 45,86 C46,64 51,46 60,37 C69,28 86,24 104,24 Z"
+            fill="none" stroke="url(#rimGrad)" stroke-width="1.3"/>
+
+          <!-- Recessed CNC scroll wheel cavity & anodized wheel -->
+          <rect x="92" y="45" width="24" height="54" rx="12" fill="#07070b" fill-opacity="0.88" stroke="#35394d" stroke-width="0.9"/>
+          <!-- Side metallic anodized rings -->
+          <rect x="95.5" y="49" width="17" height="46" rx="8.5" fill="url(#wheelMetal)"/>
+          <!-- Center knurled rubber tread -->
+          <rect x="98.5" y="51" width="11" height="42" rx="5.5" fill="url(#wheelRubber)"/>
+          <g stroke="#08090f" stroke-width="1.35" opacity="0.82">
+            <line x1="99" y1="56" x2="109" y2="56"/>
+            <line x1="99" y1="61" x2="109" y2="61"/>
+            <line x1="99" y1="66" x2="109" y2="66"/>
+            <line x1="99" y1="71" x2="109" y2="71"/>
+            <line x1="99" y1="76" x2="109" y2="76"/>
+            <line x1="99" y1="81" x2="109" y2="81"/>
+            <line x1="99" y1="86" x2="109" y2="86"/>
+          </g>
+          <!-- Wheel subtle top specular glint -->
+          <line x1="101" y1="53" x2="101" y2="88" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.9" stroke-linecap="round"/>
+
+          <!-- Precision DPI/status LED pinhole with soft bloom -->
+          <circle cx="104" cy="131" r="9.5" fill="url(#ledBloom)"/>
+          <circle id="mouseLed" cx="104" cy="131" r="2.7" fill="#c084fc"/>
+          <circle cx="103.3" cy="130.3" r="0.8" fill="#ffffff" opacity="0.85"/>
+
+          <!-- Refined unbranded 8K desktop receiver block -->
+          <g id="dongleGroup" transform="translate(186, 128)">
+            <rect id="dongleBody" x="0" y="0" width="52" height="94" rx="11" fill="url(#dongleGrad)" stroke="url(#rimGrad)" stroke-width="1.2"/>
+            <rect x="1" y="1" width="50" height="92" rx="10" fill="url(#dongleBevel)" pointer-events="none"/>
+            <!-- Top beveled USB-C recess slot -->
+            <rect x="15" y="7" width="22" height="4.5" rx="2.25" fill="#07070c" opacity="0.85"/>
+            <!-- Subtle matte metallic separator -->
+            <line x1="10" y1="22" x2="42" y2="22" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.9"/>
+            <!-- Glowing LED status bar -->
+            <rect x="15" y="30" width="22" height="8" rx="4" fill="url(#ledBloom)" opacity="0.85"/>
+            <rect id="dongleLed" x="18" y="32.7" width="16" height="2.8" rx="1.4" fill="#c084fc"/>
+            <!-- Minimalist technical label (zero brand mark) -->
+            <text id="dongleTextMain" x="26" y="61" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#eef0fa" letter-spacing="1.2">8K</text>
+            <text id="dongleTextSub" x="26" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.8" font-weight="800" fill="#8e95b0" letter-spacing="1.6">WIRELESS</text>
+          </g>
+        </svg>
+
+        <img id="mouseImage" class="mouse-render" alt="Custom mouse skin" draggable="false" style="display:none;">
+
+        <div class="skin-toolbar">
+          <div class="skin-seg" role="group" aria-label="Visual style">
+            <button type="button" class="skin-btn active" id="skinUnbrandedBtn" onclick="setSkinMode('unbranded')">Unbranded</button>
+            <button type="button" class="skin-btn" id="skinCustomBtn" onclick="setSkinMode('custom')">Custom Skin</button>
+          </div>
+          <button type="button" class="skin-folder-btn" onclick="openSkinsFolder()" title="Open Custom Skins Folder">📁</button>
+        </div>
+      </div>
+
+      <!-- SINGLE LIVE CONNECTION & BATTERY BAR -->
+      <div class="power-bar-card" id="powerBarCard">
+        <div class="power-row">
+          <span class="link-badge-text" id="linkModeText">📡 8K WIRELESS</span>
+          <span class="power-state-text" id="linkPowerText">--%</span>
+        </div>
+        <div class="bat-track">
+          <div class="bat-fill" id="batFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTROL BENTO GRID -->
+    <section class="bento">
+
+      <!-- ROW 1: DPI STAGES -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">DPI Stages</span>
+          <span class="val-badge" id="dpiBadge">-- DPI</span>
+        </div>
+        <div class="dpi-grid" id="dpiStagesContainer"></div>
+      </div>
+
+      <!-- ROW 2: POLLING RATE -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Polling Rate (Hz)</span>
+          <span class="val-badge" id="rateBadge">-- ms</span>
+        </div>
+        <div class="rate-grid" id="pollingButtons">
+          <div class="pill-btn" data-hz="125" onclick="setPolling(125)">125</div>
+          <div class="pill-btn" data-hz="250" onclick="setPolling(250)">250</div>
+          <div class="pill-btn" data-hz="500" onclick="setPolling(500)">500</div>
+          <div class="pill-btn" data-hz="1000" onclick="setPolling(1000)">1000</div>
+          <div class="pill-btn" data-hz="2000" onclick="setPolling(2000)">2000</div>
+          <div class="pill-btn" data-hz="4000" onclick="setPolling(4000)">4000</div>
+          <div class="pill-btn" data-hz="8000" onclick="setPolling(8000)">8000</div>
+        </div>
+      </div>
+
+      <!-- ROW 3: LOD + DEBOUNCE -->
+      <div class="bento-row-split">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Lift-Off Distance</span>
+            <span class="val-badge" id="lodBadge">-- mm</span>
+          </div>
+          <div class="seg-row" id="lodButtons">
+            <div class="seg-btn" data-lod="0.7" onclick="setLod(0.7)">0.7 mm</div>
+            <div class="seg-btn" data-lod="1.0" onclick="setLod(1.0)">1.0 mm</div>
+            <div class="seg-btn" data-lod="2.0" onclick="setLod(2.0)">2.0 mm</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Click Debounce</span>
+            <span class="val-badge" id="debBadge">-- ms</span>
+          </div>
+          <div class="debounce-wrap">
+            <input type="range" id="debRange" min="0" max="20" step="1"
+              oninput="document.getElementById('debBadge').innerText = this.value + ' ms'"
+              onchange="setDebounce(this.value)">
+            <div class="preset-mini-row" id="debPresets">
+              <div class="mini-btn" data-ms="0" onclick="setDebounce(0)">0</div>
+              <div class="mini-btn" data-ms="2" onclick="setDebounce(2)">2</div>
+              <div class="mini-btn" data-ms="4" onclick="setDebounce(4)">4</div>
+              <div class="mini-btn" data-ms="8" onclick="setDebounce(8)">8</div>
+              <div class="mini-btn" data-ms="12" onclick="setDebounce(12)">12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 4: SENSOR MODES + SLEEP TIMER -->
+      <div class="bento-row-split">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Sensor Modes</span>
+          </div>
+          <div class="sensor-grid">
+            <div class="toggle-tile" id="tileMotionSync" onclick="toggleSensor('motion')">
+              <span class="toggle-name">Motion Sync</span>
+              <span class="dot-indicator"></span>
+            </div>
+            <div class="toggle-tile" id="tileAngleSnap" onclick="toggleSensor('angle')">
+              <span class="toggle-name">Angle Snap</span>
+              <span class="dot-indicator"></span>
+            </div>
+            <div class="toggle-tile" id="tileRipple" onclick="toggleSensor('ripple')">
+              <span class="toggle-name">Ripple Ctrl</span>
+              <span class="dot-indicator"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Sleep Timeout</span>
+            <span class="val-badge" id="sleepBadge">--</span>
+          </div>
+          <div class="seg-row" id="sleepButtons">
+            <div class="seg-btn" data-sec="30" onclick="setSleep(30)">30s</div>
+            <div class="seg-btn" data-sec="60" onclick="setSleep(60)">1m</div>
+            <div class="seg-btn" data-sec="120" onclick="setSleep(120)">2m</div>
+            <div class="seg-btn" data-sec="300" onclick="setSleep(300)">5m</div>
+            <div class="seg-btn" data-sec="600" onclick="setSleep(600)">10m</div>
+            <div class="seg-btn" data-sec="900" onclick="setSleep(900)">15m</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ABOUT, UPDATES & FIRMWARE MODAL -->
+  <div class="modal-backdrop" id="aboutModal" onclick="if(event.target===this) toggleAbout(false)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="brand-mark">MAYA</div>
+          <span class="modal-title">MAYA DRIVER • SYSTEM &amp; UPDATES</span>
+        </div>
+        <button class="close-btn" onclick="toggleAbout(false)">✕</button>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-item">
+          <div class="about-lbl">App Version</div>
+          <div class="about-val accent" id="aboutAppVer">v1.4.0 (Native Rust)</div>
+        </div>
+        <div class="about-item">
+          <div class="about-lbl">Active Transport</div>
+          <div class="about-val" id="aboutTransport">Checking...</div>
+        </div>
+        <div class="about-item">
+          <div class="about-lbl">Mouse MCU Firmware</div>
+          <div class="about-val accent" id="aboutMouseFw">--</div>
+        </div>
+        <div class="about-item">
+          <div class="about-lbl">8K Receiver Firmware</div>
+          <div class="about-val" id="aboutDongleFw">--</div>
+        </div>
+        <div class="about-item">
+          <div class="about-lbl">USB Hardware ID</div>
+          <div class="about-val" id="aboutVidPid">--</div>
+        </div>
+        <div class="about-item">
+          <div class="about-lbl">Hardware Spec</div>
+          <div class="about-val">PAW3950 • nRF52840</div>
+        </div>
+      </div>
+
+      <div class="update-panel">
+        <div class="update-top">
+          <span class="about-lbl" style="margin-bottom:0;">App Updates (GitHub Releases + SHA-256)</span>
+          <button type="button" class="action-btn" id="btnCheckUpdate" onclick="checkForUpdates()">Check for Updates</button>
+        </div>
+        <div class="update-status" id="updateStatusText">Press "Check for Updates" to query GitHub Releases.</div>
+        <div style="display:none;" id="updateApplyRow">
+          <button type="button" class="action-btn primary" id="btnApplyUpdate" onclick="applyUpdate()">Update &amp; Restart</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="action-btn" onclick="openFirmwareHub()">Official Firmware Hub ↗</button>
+        <button type="button" class="action-btn" onclick="openSkinsFolder()">Skins Folder 📁</button>
+      </div>
+
+      <div class="modal-footer" style="flex-direction:column; align-items:flex-start; gap:4px;">
+        <span class="disclaimer-text">Unofficial open-source utility for Maya X 8K hardware • Not affiliated with or endorsed by Lamzu.</span>
+        <span style="font-size:9.5px;">100% Offline Hardware Control • MIT License</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Updated</div>
+
+  <script>
+    const STAGE_COLORS = ['#ff4757', '#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
+    const FINISH_MAP = {
+      purple: {
+        name: 'Purple Shadow',
+        stopTop: '#c084fc',
+        stopUpper: '#7e22ce',
+        stopMid: '#24113d',
+        stopBot: '#0d0b14',
+        humpCore: '#e9d5ff',
+        rimTop: '#d8b4fe',
+        rimMid: '#7c3aed',
+        rimBot: '#a855f7',
+        seam: '#08080e',
+        seamLip: '#e9d5ff',
+        palmAccent: '#e9d5ff',
+        sideFill: '#201a30',
+        sideStroke: '#6b4d91',
+        led: '#c084fc',
+        dongleTop: '#2d2640',
+        dongleBot: '#0e0d14',
+        dongleMain: '#eef0fa',
+        dongleSub: '#9a8fb8'
+      },
+      black: {
+        name: 'Obsidian Black',
+        stopTop: '#3d4154',
+        stopUpper: '#202330',
+        stopMid: '#12141d',
+        stopBot: '#0a0b10',
+        humpCore: '#94a3b8',
+        rimTop: '#646c8a',
+        rimMid: '#373c52',
+        rimBot: '#4c5270',
+        seam: '#050608',
+        seamLip: '#94a3b8',
+        palmAccent: '#94a3b8',
+        sideFill: '#171923',
+        sideStroke: '#4c516b',
+        led: '#a855f7',
+        dongleTop: '#232635',
+        dongleBot: '#0b0c11',
+        dongleMain: '#e5e8f2',
+        dongleSub: '#7e86a0'
+      },
+      white: {
+        name: 'Cloud White',
+        stopTop: '#ffffff',
+        stopUpper: '#eef1f8',
+        stopMid: '#d6dce9',
+        stopBot: '#bfc7d9',
+        humpCore: '#ffffff',
+        rimTop: '#ffffff',
+        rimMid: '#a9b3c9',
+        rimBot: '#c4cce0',
+        seam: '#7d869c',
+        seamLip: '#ffffff',
+        palmAccent: '#64748b',
+        sideFill: '#232633',
+        sideStroke: '#5b6378',
+        led: '#7c3aed',
+        dongleTop: '#f3f5fa',
+        dongleBot: '#cdd4e4',
+        dongleMain: '#1f2330',
+        dongleSub: '#646d85'
+      }
+    };
+
+    let currentStatus = null;
+    let renderedStagesSig = '';
+    let lastConnSig = '';
+    let toastTimer = null;
+    let currentFinish = localStorage.getItem('maya_finish') || 'purple';
+    let skinAvailability = { purple: false, black: false, white: false };
+    let skinMode = localStorage.getItem('maya_skin_mode') || '';
+    let skinRefreshTs = Date.now();
+
+    // Restore saved theme & finish immediately with unbranded SVG
+    (function initPreferences() {
+      const savedTheme = localStorage.getItem('maya_theme') || 'dark';
+      applyTheme(savedTheme);
+      applySvgPalette(currentFinish);
+      updateVisualDisplay();
+      fetchSkins();
+    })();
+
+    function toggleAbout(open) {
+      document.getElementById('aboutModal').classList.toggle('open', !!open);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleAbout(false);
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('maya_theme', theme);
+      const isDark = theme === 'dark';
+      document.getElementById('themeIcon').innerText = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').innerText = isDark ? 'Light' : 'Dark';
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function applySvgPalette(finishKey) {
+      const item = FINISH_MAP[finishKey] || FINISH_MAP.purple;
+      document.getElementById('shellTitle').innerText = item.name;
+      document.getElementById('shellStopTop').setAttribute('stop-color', item.stopTop);
+      document.getElementById('shellStopUpper').setAttribute('stop-color', item.stopUpper);
+      document.getElementById('shellStopMid').setAttribute('stop-color', item.stopMid);
+      document.getElementById('shellStopBot').setAttribute('stop-color', item.stopBot);
+      document.getElementById('humpGlowCore').setAttribute('stop-color', item.humpCore);
+      document.getElementById('rimStopTop').setAttribute('stop-color', item.rimTop);
+      document.getElementById('rimStopMid').setAttribute('stop-color', item.rimMid);
+      document.getElementById('rimStopBot').setAttribute('stop-color', item.rimBot);
+      document.getElementById('seamHoriz').setAttribute('stroke', item.seam);
+      document.getElementById('seamVert').setAttribute('stroke', item.seam);
+      document.getElementById('seamLip').setAttribute('stroke', item.seamLip);
+      document.getElementById('palmAccent').setAttribute('stroke', item.palmAccent);
+      document.getElementById('palmAccent2').setAttribute('stroke', item.palmAccent);
+      document.querySelectorAll('#sideBtns path.side-btn-shape').forEach(p => {
+        p.setAttribute('fill', item.sideFill);
+        p.setAttribute('stroke', item.sideStroke);
+      });
+      document.getElementById('mouseLed').setAttribute('fill', item.led);
+      document.getElementById('ledBloomColor').setAttribute('stop-color', item.led);
+      document.getElementById('dongleLed').setAttribute('fill', item.led);
+      document.getElementById('dongleStopTop').setAttribute('stop-color', item.dongleTop);
+      document.getElementById('dongleStopBot').setAttribute('stop-color', item.dongleBot);
+      document.getElementById('dongleTextMain').setAttribute('fill', item.dongleMain);
+      document.getElementById('dongleTextSub').setAttribute('fill', item.dongleSub);
+      document.querySelectorAll('.swatch').forEach(s => {
+        s.classList.toggle('active', s.dataset.finish === finishKey);
+      });
+    }
+
+    function updateVisualDisplay() {
+      const svg = document.getElementById('mouseSvg');
+      const img = document.getElementById('mouseImage');
+      const btnUnb = document.getElementById('skinUnbrandedBtn');
+      const btnCus = document.getElementById('skinCustomBtn');
+      const hasForFinish = !!skinAvailability[currentFinish];
+
+      btnCus.disabled = !hasForFinish;
+      const effectiveMode = (skinMode === 'custom' && hasForFinish) ? 'custom' : 'unbranded';
+
+      btnUnb.classList.toggle('active', effectiveMode === 'unbranded');
+      btnCus.classList.toggle('active', effectiveMode === 'custom');
+
+      if (effectiveMode === 'custom') {
+        svg.style.display = 'none';
+        img.style.display = 'block';
+        img.src = `/skins/${currentFinish}?t=${skinRefreshTs}`;
+      } else {
+        img.style.display = 'none';
+        svg.style.display = 'block';
+      }
+    }
+
+    async function fetchSkins() {
+      try {
+        const res = await fetch('/api/skins');
+        if (res.ok) {
+          const data = await res.json();
+          skinAvailability = data.available || { purple: false, black: false, white: false };
+          skinRefreshTs = Date.now();
+          if (!skinMode) {
+            skinMode = skinAvailability[currentFinish] ? 'custom' : 'unbranded';
+          }
+          updateVisualDisplay();
+        }
+      } catch (e) {}
+    }
+
+    function setSkinMode(mode) {
+      if (mode === 'custom' && !skinAvailability[currentFinish]) {
+        showToast('No custom skin found for this finish');
+        return;
+      }
+      skinMode = mode;
+      localStorage.setItem('maya_skin_mode', mode);
+      skinRefreshTs = Date.now();
+      updateVisualDisplay();
+      showToast(mode === 'custom' ? 'Custom Skin enabled' : 'Unbranded SVG enabled');
+    }
+
+    function setFinish(finishKey) {
+      currentFinish = FINISH_MAP[finishKey] ? finishKey : 'purple';
+      localStorage.setItem('maya_finish', currentFinish);
+      applySvgPalette(currentFinish);
+      updateVisualDisplay();
+    }
+
+    async function openSkinsFolder() {
+      try {
+        const res = await fetch('/api/open-skins-folder', { method: 'POST' });
+        if (res.ok) {
+          showToast('Opened custom skins folder');
+        }
+      } catch (e) {}
+    }
+
+    async function openFirmwareHub() {
+      try {
+        const res = await fetch('/api/open-firmware-hub', { method: 'POST' });
+        if (res.ok) {
+          showToast('Opened official website');
+        }
+      } catch (e) {}
+    }
+
+    async function checkForUpdates() {
+      const btn = document.getElementById('btnCheckUpdate');
+      const statusEl = document.getElementById('updateStatusText');
+      const applyRow = document.getElementById('updateApplyRow');
+      btn.disabled = true;
+      btn.innerText = 'Checking...';
+      statusEl.className = 'update-status';
+      statusEl.innerText = 'Contacting GitHub Releases...';
+      applyRow.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/update/check');
+        const data = await res.json();
+        if (data.status === 'update_available') {
+          statusEl.className = 'update-status available';
+          statusEl.innerText = `${data.latest_version} available (current ${data.current_version}). ${data.message}`;
+          if (data.download_url && data.sha256_url) {
+            applyRow.style.display = 'block';
+          }
+        } else if (data.status === 'up_to_date') {
+          statusEl.className = 'update-status ok';
+          statusEl.innerText = `Up to date (${data.current_version}).`;
+        } else if (data.status === 'not_published') {
+          statusEl.className = 'update-status';
+          statusEl.innerText = `Local build (${data.current_version}) — ${data.repo} not published yet.`;
+        } else {
+          statusEl.className = 'update-status err';
+          statusEl.innerText = data.message || 'Failed to check for updates.';
+        }
+      } catch (e) {
+        statusEl.className = 'update-status err';
+        statusEl.innerText = 'Network error checking GitHub Releases.';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Check for Updates';
+      }
+    }
+
+    async function applyUpdate() {
+      const btn = document.getElementById('btnApplyUpdate');
+      const statusEl = document.getElementById('updateStatusText');
+      btn.disabled = true;
+      btn.innerText = 'Downloading & Verifying SHA-256...';
+      statusEl.className = 'update-status available';
+      statusEl.innerText = 'Downloading release and verifying SHA256SUMS.txt...';
+      try {
+        const res = await fetch('/api/update/apply', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.status === 'restarting') {
+          statusEl.className = 'update-status ok';
+          statusEl.innerText = `Verified ${data.version}. Restarting Maya Driver...`;
+          showToast(`Updating to ${data.version}...`);
+        } else {
+          statusEl.className = 'update-status err';
+          statusEl.innerText = data.error || 'Update failed.';
+          btn.disabled = false;
+          btn.innerText = 'Update & Restart';
+        }
+      } catch (e) {
+        statusEl.className = 'update-status err';
+        statusEl.innerText = 'Failed to apply update.';
+        btn.disabled = false;
+        btn.innerText = 'Update & Restart';
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    async function fetchAutostart() {
+      try {
+        const res = await fetch('/api/autostart');
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('autostartToggle').checked = !!data.enabled;
+        }
+      } catch (e) {}
+    }
+
+    async function setAutostart(enabled) {
+      try {
+        const res = await fetch('/api/set-autostart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !!enabled })
+        });
+        if (res.ok) {
+          showToast(enabled ? 'Start with Windows: ON' : 'Start with Windows: OFF');
+        }
+      } catch (e) {}
+    }
+
+    async function autoPoll(force = false) {
+      if (!force && document.hidden) return;
+      try {
+        const res = await fetch('/api/status');
+        if (res.ok) {
+          const data = await res.json();
+          renderData(data);
+        } else {
+          setDisconnectedUI();
+        }
+      } catch (e) {
+        setDisconnectedUI();
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        autoPoll(true);
+        fetchAutostart();
+      }
+    });
+
+    function setDisconnectedUI() {
+      currentStatus = null;
+      const pill = document.getElementById('connPill');
+      pill.className = 'conn-pill standby';
+      document.getElementById('connText').innerText = '⚠️ Disconnected';
+
+      const powerCard = document.getElementById('powerBarCard');
+      powerCard.className = 'power-bar-card offline';
+      document.getElementById('linkModeText').innerText = '⚠️ UNPLUGGED / SLEEP';
+      document.getElementById('linkPowerText').innerText = 'NO SIGNAL';
+      document.getElementById('batFill').style.width = '0%';
+      document.getElementById('mouseImage').style.opacity = '0.45';
+      document.getElementById('mouseSvg').style.opacity = '0.45';
+
+      document.getElementById('aboutTransport').innerText = 'Offline / Unplugged';
+      document.getElementById('aboutMouseFw').innerText = 'Offline';
+      document.getElementById('aboutDongleFw').innerText = 'Offline';
+      document.getElementById('aboutVidPid').innerText = 'None';
+
+      if (lastConnSig && lastConnSig !== 'offline') {
+        showToast('⚠️ Mouse Disconnected');
+      }
+      lastConnSig = 'offline';
+    }
+
+    function formatSleep(sec) {
+      return sec >= 60 ? (sec / 60) + 'm' : sec + 's';
+    }
+
+    function renderData(data) {
+      currentStatus = data;
+      document.getElementById('mouseImage').style.opacity = '1';
+      document.getElementById('mouseSvg').style.opacity = '1';
+
+      const bat = data.battery_pct;
+      const isWired = !!data.is_wired;
+      const isCharging = !!data.is_charging;
+
+      // Top Header Connection Pill & Left Dock Power Bar
+      const pill = document.getElementById('connPill');
+      const powerCard = document.getElementById('powerBarCard');
+      const connSig = `${isWired ? 'wired' : 'wireless'}-${isCharging ? 'chg' : 'norm'}`;
+
+      if (isWired && isCharging) {
+        pill.className = 'conn-pill charging';
+        document.getElementById('connText').innerText = `🔌 USB-C • ⚡ ${bat}%`;
+        powerCard.className = 'power-bar-card charging';
+        document.getElementById('linkModeText').innerText = '🔌 DIRECT USB-C';
+        document.getElementById('linkPowerText').innerText = `⚡ CHARGING • ${bat}%`;
+      } else if (isWired) {
+        pill.className = 'conn-pill charging';
+        document.getElementById('connText').innerText = `🔌 USB-C • ${bat}%`;
+        powerCard.className = 'power-bar-card charging';
+        document.getElementById('linkModeText').innerText = '🔌 DIRECT USB-C';
+        document.getElementById('linkPowerText').innerText = `✓ FULL • ${bat}%`;
+      } else if (isCharging) {
+        pill.className = 'conn-pill charging';
+        document.getElementById('connText').innerText = `⚡ Charging • ${bat}%`;
+        powerCard.className = 'power-bar-card charging';
+        document.getElementById('linkModeText').innerText = '📡 8K WIRELESS';
+        document.getElementById('linkPowerText').innerText = `⚡ CHARGING • ${bat}%`;
+      } else {
+        pill.className = 'conn-pill';
+        document.getElementById('connText').innerText = `📡 8K Wireless • ${bat}%`;
+        powerCard.className = 'power-bar-card';
+        document.getElementById('linkModeText').innerText = '📡 8K WIRELESS';
+        document.getElementById('linkPowerText').innerText = `🔋 ${bat}%`;
+      }
+
+      document.getElementById('batFill').style.width = Math.max(4, Math.min(100, bat)) + '%';
+
+      if (lastConnSig && lastConnSig !== connSig) {
+        if (isWired && isCharging) {
+          showToast(`🔌 USB-C Connected • ⚡ Charging (${bat}%)`);
+        } else if (isWired) {
+          showToast('🔌 USB-C Wired Connected');
+        } else {
+          showToast(`📡 8K Wireless Connected (${bat}%)`);
+        }
+      }
+      lastConnSig = connSig;
+
+      // About Modal Live Diagnostics
+      if (data.app_version) {
+        document.getElementById('aboutAppVer').innerText = `${data.app_version} (Native Rust)`;
+      }
+      document.getElementById('aboutTransport').innerText = isWired ? 'Direct USB-C Wired' : '2.4GHz 8K Wireless';
+      document.getElementById('aboutMouseFw').innerText = data.mouse_fw_version || '--';
+      document.getElementById('aboutDongleFw').innerText = data.dongle_fw_version || '--';
+      document.getElementById('aboutVidPid').innerText = data.usb_vid_pid || '--';
+
+      // Polling Rate
+      const hz = data.polling_rate_hz;
+      const lat = (1000 / hz).toFixed(hz >= 2000 ? 3 : 1);
+      document.getElementById('rateBadge').innerText = lat + ' ms';
+
+      document.querySelectorAll('#pollingButtons .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.hz) === hz);
+      });
+
+      // Active DPI Stage
+      const activeIdx = data.active_dpi_stage;
+      let activeVal = 1600;
+      if (data.dpi_stages && data.dpi_stages[activeIdx]) {
+        activeVal = data.dpi_stages[activeIdx].x;
+      }
+      document.getElementById('dpiBadge').innerText = activeVal + ' DPI';
+
+      // DPI Cards with DOM diffing (no redundant "Stage X" subtitles)
+      const container = document.getElementById('dpiStagesContainer');
+      if (data.dpi_stages && data.dpi_stages.length > 0) {
+        const sig = data.dpi_stages.map(s => s.x).join(',');
+        if (sig !== renderedStagesSig) {
+          renderedStagesSig = sig;
+          container.innerHTML = data.dpi_stages.map((st, idx) => {
+            const isAct = idx === activeIdx;
+            const col = STAGE_COLORS[idx % STAGE_COLORS.length];
+            return `
+              <div class="dpi-card ${isAct ? 'active' : ''}" onclick="setDpi(${idx + 1})">
+                <div class="dpi-dot" style="background:${col}; box-shadow:0 0 6px ${col};"></div>
+                <div class="dpi-num">${st.x}</div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          container.querySelectorAll('.dpi-card').forEach((card, idx) => {
+            card.classList.toggle('active', idx === activeIdx);
+          });
+        }
+      }
+
+      // Debounce
+      document.getElementById('debRange').value = data.debounce_ms;
+      document.getElementById('debBadge').innerText = data.debounce_ms + ' ms';
+      document.querySelectorAll('#debPresets .mini-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.ms) === data.debounce_ms);
+      });
+
+      // LOD
+      document.getElementById('lodBadge').innerText = data.lod_mm.toFixed(1) + ' mm';
+      document.querySelectorAll('#lodButtons .seg-btn').forEach(btn => {
+        const l = parseFloat(btn.dataset.lod);
+        btn.classList.toggle('active', Math.abs(l - data.lod_mm) < 0.1);
+      });
+
+      // Sleep
+      document.getElementById('sleepBadge').innerText = formatSleep(data.sleep_sec);
+      document.querySelectorAll('#sleepButtons .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.sec) === data.sleep_sec);
+      });
+
+      // Sensor Toggles
+      document.getElementById('tileMotionSync').classList.toggle('active', !!data.motion_sync);
+      document.getElementById('tileAngleSnap').classList.toggle('active', !!data.angle_snap);
+      document.getElementById('tileRipple').classList.toggle('active', !!data.ripple_control);
+    }
+
+    async function postSetting(url, payload, toastText) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.dpi_stages) renderData(data);
+          showToast(toastText);
+        }
+      } catch (e) {}
+    }
+
+    function setDpi(stageNum) {
+      postSetting('/api/set-dpi', { stage: stageNum - 1 }, `DPI Stage ${stageNum}`);
+    }
+
+    function setPolling(hz) {
+      postSetting('/api/set-polling', { hz: parseInt(hz) }, `Polling Rate: ${hz} Hz`);
+    }
+
+    function setDebounce(ms) {
+      postSetting('/api/set-debounce', { ms: parseInt(ms) }, `Debounce: ${ms} ms`);
+    }
+
+    function setLod(lod) {
+      postSetting('/api/set-lod', { lod: parseFloat(lod) }, `LOD: ${lod} mm`);
+    }
+
+    function setSleep(sec) {
+      postSetting('/api/set-sleep', { sec: parseInt(sec) }, `Sleep: ${formatSleep(sec)}`);
+    }
+
+    function toggleSensor(kind) {
+      if (!currentStatus) return;
+      if (kind === 'motion') {
+        const next = !currentStatus.motion_sync;
+        postSetting('/api/set-motion-sync', { enabled: next }, `Motion Sync ${next ? 'ON' : 'OFF'}`);
+      } else if (kind === 'angle') {
+        const next = !currentStatus.angle_snap;
+        postSetting('/api/set-angle-snap', { enabled: next }, `Angle Snap ${next ? 'ON' : 'OFF'}`);
+      } else if (kind === 'ripple') {
+        const next = !currentStatus.ripple_control;
+        postSetting('/api/set-ripple', { enabled: next }, `Ripple Ctrl ${next ? 'ON' : 'OFF'}`);
+      }
+    }
+
+    autoPoll(true);
+    fetchAutostart();
+    setInterval(() => autoPoll(false), 1500);
+  </script>
+</body>
+</html>
