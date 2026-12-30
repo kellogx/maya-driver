@@ -1,5 +1,10 @@
 # Maya Driver
 
+[![Latest Release](https://img.shields.io/github/v/release/kellogx/maya-driver?style=flat-square&color=a855f7)](https://github.com/kellogx/maya-driver/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-0078d4?style=flat-square)](#build-from-source)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/kellogx)
+
 A lightweight, single-binary, 100% offline native Windows 11 desktop & system tray control utility for **Maya X 8K** gaming mouse hardware.
 
 > **Unofficial Disclaimer:** Maya Driver is an independent, unofficial open-source utility built for hardware interoperability. It is **not affiliated with, sponsored by, or endorsed by Lamzu**. No vendor logos, product renders, firmware binaries, or proprietary SDK files are bundled or distributed in this repository.
@@ -82,6 +87,12 @@ cargo build --release
 ```
 
 The compiled executable is emitted at `target\release\maya_driver.exe`.
+
+---
+
+## Support
+
+If this lightweight offline tool saved you from browser web-hub tabs or bloatware, feel free to buy me a coffee on [Ko-fi](https://ko-fi.com/kellogx) or leave a star on the repo — it helps a lot!
 
 ---
 
